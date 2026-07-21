@@ -60,14 +60,42 @@ const PEGAS_CONFIG = {
     counters.forEach(el => { el.textContent = fmt(parseInt(el.dataset.count, 10)); });
   }
 
-  /* — галерея: дублируем карточки для бесшовной прокрутки — */
-  const galTrack = document.querySelector('[data-gallery-track]');
-  if (galTrack && !reduced) {
-    galTrack.querySelectorAll('figure').forEach(fig => {
-      const clone = fig.cloneNode(true);
-      clone.setAttribute('aria-hidden', 'true');
-      galTrack.appendChild(clone);
-    });
+  /* — бесшовные бегущие ленты (текст + галерея) —
+     Клонируем набор, пока трек не станет заметно шире экрана, и двигаем
+     анимацию ровно на ширину ОДНОГО набора в пикселях. Так цикл всегда
+     бесшовный и не оставляет пустоты ни на широких, ни на узких экранах. */
+  function initMarquee(track, speed) {
+    if (!track || reduced || track.classList.contains('is-animated')) return;
+    const items = Array.from(track.children);
+    if (!items.length) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+    const oneSet = items.reduce((w, el) => w + el.getBoundingClientRect().width, 0) + gap * items.length;
+    if (oneSet < 10) return;
+    const target = oneSet + window.innerWidth + 100; // минимум 2 набора и запас на весь экран
+    let total = oneSet, guard = 0;
+    while (total < target && guard < 24) {
+      items.forEach(el => {
+        const c = el.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        track.appendChild(c);
+      });
+      total += oneSet;
+      guard++;
+    }
+    track.style.setProperty('--mq-shift', `-${oneSet}px`);
+    track.style.animationDuration = Math.max(14, oneSet / speed) + 's';
+    track.classList.add('is-animated');
+  }
+  function setupMarquees() {
+    initMarquee(document.querySelector('.marquee__track'), 60);
+    initMarquee(document.querySelector('[data-gallery-track]'), 48);
+  }
+  // измеряем после загрузки веб-шрифтов — иначе ширина элементов посчитается неверно
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(setupMarquees);
+    setTimeout(setupMarquees, 1500); // подстраховка, если fonts.ready не сработает
+  } else {
+    window.addEventListener('load', setupMarquees);
   }
 
   /* — свечение под курсором на розовых карточках — */
