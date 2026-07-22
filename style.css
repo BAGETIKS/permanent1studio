@@ -645,3 +645,135 @@ body.has-cursor.cursor-active .cursor-ring { opacity: 1; }
   .btn { width: 100%; }
   .gallery-marquee figure { flex-basis: 240px; }
 }
+
+/* ============================================================
+   Правки от 2026-07-22
+   ============================================================ */
+
+/* ---------- блок «Руководитель студии — Юлиана» ---------- */
+.founder {
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: center;
+}
+.founder__media { display: flex; flex-direction: column; gap: 16px; }
+.founder__photo {
+  border-radius: 260px 260px var(--radius) var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.founder__photo::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255, 255, 255, .5);
+  border-radius: 248px 248px 10px 10px;
+  pointer-events: none;
+}
+.founder__photo img { width: 100%; aspect-ratio: 4 / 4.6; object-fit: cover; display: block; }
+.founder__cert {
+  margin: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+.founder__cert img { width: 100%; display: block; }
+.founder__lead { color: var(--ink-soft); margin: 16px 0 24px; max-width: 560px; }
+.founder__list { display: grid; gap: 4px; }
+.founder__list li {
+  display: flex;
+  gap: 13px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .95rem;
+  color: var(--ink-soft);
+}
+.founder__list li:last-child { border-bottom: none; }
+.founder__list svg { flex-shrink: 0; width: 20px; height: 20px; color: var(--red); margin-top: 3px; }
+.founder__list b { color: var(--ink); font-weight: 600; }
+.founder__tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }
+.tag {
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--pink);
+  border: 1px solid var(--pink-deep);
+  border-radius: 999px;
+  padding: 7px 15px;
+}
+
+/* ---------- подзаголовок в отзывах ---------- */
+.reviews-sub {
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: var(--ink);
+  margin: 44px 0 24px;
+}
+.reviews-sub--first { margin-top: 4px; }
+
+/* ---------- блок «Расположение» ---------- */
+.location__grid {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: clamp(32px, 5vw, 60px);
+  align-items: center;
+}
+.location__photo {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.location__photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.location__list { margin: 20px 0 24px; display: grid; gap: 4px; }
+.location__list li {
+  display: flex;
+  gap: 13px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: .96rem;
+  color: var(--ink-soft);
+}
+.location__list li:last-child { border-bottom: none; }
+.location__list svg { flex-shrink: 0; width: 21px; height: 21px; color: var(--red); margin-top: 2px; }
+.location__list b { color: var(--ink); font-weight: 600; }
+.location__map {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  aspect-ratio: 16 / 8;
+  background: var(--bg-soft);
+}
+.location__map iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* ---------- hero-фото: меньше и без обрезки лица (point 3) ---------- */
+.hero__photo img { object-position: center 22%; }
+
+@media (max-width: 560px) {
+  /* фото на телефоне компактнее, лицо целиком */
+  .hero__visual { max-width: 340px; margin: 0 auto; }
+  .hero__photo img { aspect-ratio: 4 / 4.4; object-position: center 18%; }
+  .founder { grid-template-columns: 1fr; }
+  .founder__photo { max-width: 340px; }
+  .location__grid { grid-template-columns: 1fr; }
+  .location__map { aspect-ratio: 4 / 3; }
+}
+
+@media (max-width: 1024px) {
+  .founder { grid-template-columns: 1fr; }
+  .location__grid { grid-template-columns: 1fr; }
+  .founder__media { flex-direction: row; align-items: flex-start; }
+  .founder__photo { flex: 1; }
+  .founder__cert { flex: 1; align-self: center; }
+}
+
+/* ---------- мобильная галерея: шире кадр + пауза по касанию (point 4) ---------- */
+@media (max-width: 700px) {
+  .gallery-marquee figure { flex-basis: 78vw; }
+  .gallery-marquee__track { gap: 14px; padding-left: 11vw; }
+  .gallery-marquee.is-paused .gallery-marquee__track { animation-play-state: paused; }
+}

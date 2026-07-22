@@ -98,6 +98,12 @@ const PEGAS_CONFIG = {
     window.addEventListener('load', setupMarquees);
   }
 
+  /* — галерея на телефоне: тап ставит ленту на паузу, чтобы рассмотреть фото — */
+  const galleryEl = document.querySelector('.gallery-marquee');
+  if (galleryEl && window.matchMedia('(pointer: coarse)').matches) {
+    galleryEl.addEventListener('click', () => galleryEl.classList.toggle('is-paused'));
+  }
+
   /* — свечение под курсором на розовых карточках — */
   if (!reduced) {
     document.querySelectorAll('.why-card').forEach(card => {
