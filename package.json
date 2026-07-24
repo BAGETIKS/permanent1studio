@@ -1,0 +1,10 @@
+{
+  "name": "permanent-studio-proc",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Лендинг процедур Permanent Studio + приём заявок в базу + админка",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  }
+}

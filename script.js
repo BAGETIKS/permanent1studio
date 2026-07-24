@@ -2,13 +2,11 @@
    PERMANENT STUDIO — лендинг процедур: темы, анимации, форма
    ============================================================ */
 
-/* Приём заявок.
-   Вариант 1 — Telegram-бот (папка bot/ проекта): укажите 'https://домен/lead'.
-   Вариант 2 — Google-таблица через Apps Script: укажите URL веб-приложения
-   вида 'https://script.google.com/macros/s/…/exec'.
-   Пока адрес пуст, форма показывает посетителю телефон и Instagram. */
+/* Приём заявок: заявки уходят в базу проекта на Vercel (api/lead.js),
+   смотреть их — на странице /admin (логин и пароль). Менять адрес не нужно.
+   Если однажды понадобится другой приёмник (Formspree и т.п.) — впишите его сюда. */
 const PEGAS_CONFIG = {
-  formEndpoint: ''
+  formEndpoint: '/api/lead'
 };
 
 (function () {
@@ -86,9 +84,64 @@ const PEGAS_CONFIG = {
     track.style.animationDuration = Math.max(14, oneSet / speed) + 's';
     track.classList.add('is-animated');
   }
+  /* — галерея: настоящая прокрутка пальцем/трекпадом + автодвижение в простое —
+     Контейнер прокручивается нативно (свайп работает всегда), а мы каждый кадр
+     добавляем несколько пикселей к scrollLeft. Набор клонирован, поэтому позицию
+     можно незаметно «перематывать» — лента бесконечна в обе стороны. */
+  function initAutoScroller(container, track, speed) {
+    if (!container || !track || track.dataset.scroller) return;
+    const items = Array.from(track.children);
+    if (!items.length) return;
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+    const oneSet = items.reduce((w, el) => w + el.getBoundingClientRect().width, 0) + gap * items.length;
+    if (oneSet < 10) return;
+
+    let total = oneSet, guard = 0;
+    while (total < oneSet * 2 + container.clientWidth + 100 && guard < 24) {
+      items.forEach(el => {
+        const c = el.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        track.appendChild(c);
+      });
+      total += oneSet;
+      guard++;
+    }
+    track.dataset.scroller = '1';
+    container.scrollLeft = oneSet;
+
+    let holding = false, idleUntil = 0, last = 0;
+    const hold = ms => { idleUntil = performance.now() + ms; };
+    const wrap = () => {
+      if (container.scrollLeft >= oneSet * 2) container.scrollLeft -= oneSet;
+      else if (container.scrollLeft < oneSet * 0.5) container.scrollLeft += oneSet;
+    };
+
+    container.addEventListener('pointerdown', () => { holding = true; hold(2500); });
+    ['pointerup', 'pointercancel'].forEach(ev =>
+      container.addEventListener(ev, () => { holding = false; hold(2500); }));
+    container.addEventListener('touchstart', () => { holding = true; hold(2500); }, { passive: true });
+    container.addEventListener('touchend', () => { holding = false; hold(2500); }, { passive: true });
+    container.addEventListener('wheel', () => hold(2000), { passive: true });
+    container.addEventListener('mouseenter', () => hold(1e9));
+    container.addEventListener('mouseleave', () => hold(300));
+
+    const step = now => {
+      const dt = Math.min((now - last) || 16, 50);
+      last = now;
+      if (!holding) {
+        if (now > idleUntil) container.scrollLeft += speed * dt / 1000;
+        wrap();
+      }
+      requestAnimationFrame(step);
+    };
+    if (!reduced) requestAnimationFrame(step);
+    else container.scrollLeft = oneSet;
+  }
+
   function setupMarquees() {
     initMarquee(document.querySelector('.marquee__track'), 60);
-    initMarquee(document.querySelector('[data-gallery-track]'), 48);
+    initAutoScroller(document.querySelector('.gallery-marquee'),
+      document.querySelector('[data-gallery-track]'), 42);
   }
   // измеряем после загрузки веб-шрифтов — иначе ширина элементов посчитается неверно
   if (document.fonts && document.fonts.ready) {
@@ -98,10 +151,59 @@ const PEGAS_CONFIG = {
     window.addEventListener('load', setupMarquees);
   }
 
-  /* — галерея на телефоне: тап ставит ленту на паузу, чтобы рассмотреть фото — */
-  const galleryEl = document.querySelector('.gallery-marquee');
-  if (galleryEl && window.matchMedia('(pointer: coarse)').matches) {
-    galleryEl.addEventListener('click', () => galleryEl.classList.toggle('is-paused'));
+  /* — карусель клиентских отзывов: свайп + стрелки + точки — */
+  const revTrack = document.querySelector('[data-rev-track]');
+  if (revTrack) {
+    const carousel = revTrack.closest('.rev-carousel');
+    const dotsBox = document.querySelector('[data-rev-dots]');
+    const slides = Array.from(revTrack.children);
+    const gap = parseFloat(getComputedStyle(revTrack).columnGap || getComputedStyle(revTrack).gap) || 0;
+    const slideW = () => slides[0].getBoundingClientRect().width + gap;
+    const perView = () => Math.max(1, Math.round(revTrack.clientWidth / slideW()));
+    const pages = () => Math.max(1, Math.ceil(slides.length / perView()));
+    const pageW = () => slideW() * perView();
+
+    const goTo = i => revTrack.scrollTo({ left: i * pageW(), behavior: reduced ? 'auto' : 'smooth' });
+
+    const buildDots = () => {
+      if (!dotsBox) return;
+      dotsBox.innerHTML = '';
+      for (let i = 0; i < pages(); i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rev-dot' + (i === 0 ? ' active' : '');
+        b.setAttribute('aria-label', 'Отзыв ' + (i + 1));
+        b.addEventListener('click', () => goTo(i));
+        dotsBox.appendChild(b);
+      }
+      dotsBox.hidden = pages() < 2;
+    };
+    const syncDots = () => {
+      if (!dotsBox) return;
+      const i = Math.round(revTrack.scrollLeft / pageW());
+      Array.from(dotsBox.children).forEach((d, n) => d.classList.toggle('active', n === i));
+    };
+
+    buildDots();
+    revTrack.addEventListener('scroll', () => {
+      clearTimeout(revTrack._t);
+      revTrack._t = setTimeout(syncDots, 90);
+    }, { passive: true });
+
+    carousel?.querySelector('.rev-nav--prev')?.addEventListener('click', () => {
+      const i = Math.round(revTrack.scrollLeft / pageW());
+      goTo(i > 0 ? i - 1 : pages() - 1);
+    });
+    carousel?.querySelector('.rev-nav--next')?.addEventListener('click', () => {
+      const i = Math.round(revTrack.scrollLeft / pageW());
+      goTo(i < pages() - 1 ? i + 1 : 0);
+    });
+
+    let rt;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => { buildDots(); goTo(0); }, 200);
+    });
   }
 
   /* — свечение под курсором на розовых карточках — */
@@ -188,20 +290,25 @@ const PEGAS_CONFIG = {
       phone.classList.remove('error');
       if (!PEGAS_CONFIG.formEndpoint) {
         showStatus('form-status--warn',
-          'Форма ещё не подключена к приёму заявок.<br>Позвоните: <a href="tel:+375298359939"><b>+375 29 835-99-39</b></a> или напишите в Instagram <a href="https://instagram.com/studia_pegas" target="_blank" rel="noopener"><b>@studia_pegas</b></a>.');
+          'Форма ещё не подключена к приёму заявок.<br>Позвоните: <a href="tel:+375339939358"><b>+375 33 993-93-58</b></a> или напишите в Instagram <a href="https://instagram.com/studia_pegas" target="_blank" rel="noopener"><b>@studia_pegas</b></a>.');
         return;
       }
       const btn = form.querySelector('button[type="submit"]');
       btn.disabled = true; btn.style.opacity = '.6';
       try {
-        const fd = new FormData(form);
-        fd.append('page', location.href);
-        const res = await fetch(PEGAS_CONFIG.formEndpoint, { method: 'POST', headers: { 'Accept': 'application/json' }, body: fd });
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.page = location.href;
+        data.source = form.dataset.lead || 'landing';
+        const res = await fetch(PEGAS_CONFIG.formEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
         if (!res.ok) throw new Error('send failed');
         form.reset();
         showStatus('form-status--ok', '<b>Заявка отправлена!</b> Мы свяжемся с вами в ближайшее время.');
       } catch (err) {
-        showStatus('form-status--warn', 'Не получилось отправить заявку. Позвоните: <a href="tel:+375298359939"><b>+375 29 835-99-39</b></a>');
+        showStatus('form-status--warn', 'Не получилось отправить заявку. Позвоните: <a href="tel:+375339939358"><b>+375 33 993-93-58</b></a>');
       } finally {
         btn.disabled = false; btn.style.opacity = '';
       }

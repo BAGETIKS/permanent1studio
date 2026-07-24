@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Заявки — Permanent Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<style>
+  :root{
+    --dark:#0E0C0D; --red:#D63A55; --red-deep:#B92E46; --pink:#FBE9EC;
+    --bg:#F6F3F4; --card:#fff; --ink:#171214; --soft:#6B6165; --line:#E7DFE1;
+    --ok:#3FA34D; --warn:#E0A22B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:15px/1.55 'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  button,input,select,textarea{font:inherit;color:inherit}
+
+  /* ---------- вход ---------- */
+  .gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--dark)}
+  .gate__card{width:100%;max-width:380px;background:#fff;border-radius:18px;padding:34px 30px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+  .gate__logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+  .gate__logo b{font:600 1.5rem/1 Georgia,serif}
+  .gate__logo span{font:700 .68rem/1.4 sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+  .gate h1{font-size:1.15rem;margin-bottom:6px}
+  .gate p{color:var(--soft);font-size:.9rem;margin-bottom:22px}
+  .field{margin-bottom:14px}
+  .field input{width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:#fff}
+  .field input:focus{outline:none;border-color:var(--red)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border:1px solid var(--red);border-radius:11px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;transition:background .2s}
+  .btn:hover{background:var(--red-deep)}
+  .btn--wide{width:100%}
+  .btn--ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn--ghost:hover{background:#faf7f8}
+  .err{color:var(--red);font-size:.88rem;margin-top:12px;min-height:20px}
+
+  /* ---------- шапка ---------- */
+  .top{background:var(--dark);color:#fff;padding:18px 0}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+  .top__in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .top__logo{display:flex;align-items:center;gap:10px}
+  .top__logo b{font:600 1.35rem/1 Georgia,serif}
+  .top__logo span{font:700 .62rem/1.4 sans-serif;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .top__acts{display:flex;gap:10px;align-items:center}
+  .lnk{font-size:.85rem;color:rgba(255,255,255,.7);padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:none;cursor:pointer}
+  .lnk:hover{color:#fff;border-color:rgba(255,255,255,.45)}
+
+  /* ---------- статистика ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat b{display:block;font:600 1.7rem/1.1 Georgia,serif}
+  .stat span{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+  .stat--accent b{color:var(--red)}
+
+  /* ---------- панель фильтров ---------- */
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.85rem;cursor:pointer}
+  .tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .search{flex:1 1 200px;min-width:180px;padding:11px 15px;border:1px solid var(--line);border-radius:11px;background:#fff}
+  .search:focus{outline:none;border-color:var(--red)}
+
+  /* ---------- таблица ---------- */
+  .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:auto}
+  table{width:100%;border-collapse:collapse;min-width:900px}
+  th,td{padding:13px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:.9rem}
+  th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:600;background:#fbf9fa;position:sticky;top:0;z-index:1}
+  tr:last-child td{border-bottom:none}
+  tr.is-new td{background:#fffaf9}
+  .date{white-space:nowrap;color:var(--soft);font-size:.82rem}
+  .name{font-weight:600}
+  .tel{color:var(--red);font-weight:600;white-space:nowrap}
+  .muted{color:var(--soft);font-size:.85rem}
+  .cmt{max-width:280px}
+  select.status{padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:.84rem;cursor:pointer}
+  .note{width:100%;min-width:130px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:.84rem;resize:vertical}
+  .del{border:none;background:none;color:var(--soft);cursor:pointer;font-size:1.05rem;padding:4px 6px;border-radius:8px}
+  .del:hover{color:var(--red);background:var(--pink)}
+  .empty{padding:60px 20px;text-align:center;color:var(--soft)}
+  .foot{padding:18px 0 40px;color:var(--soft);font-size:.82rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .hide{display:none!important}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:11px;font-size:.88rem;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:760px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat b{font-size:1.4rem}
+  }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН ВХОДА -->
+<div class="gate" id="gate">
+  <form class="gate__card" id="loginForm">
+    <div class="gate__logo"><b>PS</b><span>Permanent&nbsp;Studio</span></div>
+    <h1>Заявки с сайта</h1>
+    <p>Введите логин и пароль, чтобы посмотреть заявки.</p>
+    <div class="field"><input type="text" name="login" placeholder="Логин" autocomplete="username" required></div>
+    <div class="field"><input type="password" name="password" placeholder="Пароль" autocomplete="current-password" required></div>
+    <button class="btn btn--wide" type="submit">Войти</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<!-- АДМИНКА -->
+<div id="app" class="hide">
+  <div class="top">
+    <div class="wrap top__in">
+      <div class="top__logo"><b>PS</b><span>Заявки с сайта</span></div>
+      <div class="top__acts">
+        <button class="lnk" id="refresh">Обновить</button>
+        <button class="lnk" id="csv">Выгрузить CSV</button>
+        <button class="lnk" id="logout">Выйти</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat stat--accent"><b id="s-new">0</b><span>Новых</span></div>
+      <div class="stat"><b id="s-today">0</b><span>Сегодня</span></div>
+      <div class="stat"><b id="s-week">0</b><span>За 7 дней</span></div>
+      <div class="stat"><b id="s-total">0</b><span>Всего</span></div>
+    </div>
+
+    <div class="bar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-f="all">Все</button>
+        <button class="tab" data-f="new">Новые</button>
+        <button class="tab" data-f="work">В работе</button>
+        <button class="tab" data-f="booked">Записаны</button>
+        <button class="tab" data-f="done">Пришли</button>
+        <button class="tab" data-f="reject">Отказ</button>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Поиск по имени, телефону, комментарию">
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Дата</th><th>Имя</th><th>Телефон</th><th>Услуга</th>
+            <th>Комментарий</th><th>Статус</th><th>Заметка</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty hide" id="empty">Заявок пока нет.</div>
+    </div>
+
+    <div class="foot">
+      <span id="updated"></span>
+      <span>Данные обновляются автоматически каждую минуту</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const gate = $('#gate'), app = $('#app');
+  const STATUS = { new: 'Новая', work: 'В работе', booked: 'Записан', done: 'Пришёл', reject: 'Отказ' };
+  let leads = [], filter = 'all', query = '';
+
+  const toast = msg => {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+
+  const api = (url, opts) => fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts))
+    .then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }));
+
+  /* — вход — */
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target;
+    $('#loginErr').textContent = '';
+    const { status, data } = await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ login: f.login.value, password: f.password.value })
+    });
+    if (status === 200 && data.ok) { f.reset(); showApp(); }
+    else $('#loginErr').textContent = data.error || 'Не удалось войти';
+  });
+
+  $('#logout').addEventListener('click', async () => {
+    await api('/api/login', { method: 'DELETE' });
+    app.classList.add('hide');
+    gate.classList.remove('hide');
+  });
+
+  function showApp() {
+    gate.classList.add('hide');
+    app.classList.remove('hide');
+    load();
+  }
+
+  /* — загрузка заявок — */
+  async function load() {
+    const { status, data } = await api('/api/leads');
+    if (status === 401) { app.classList.add('hide'); gate.classList.remove('hide'); return; }
+    if (!data.ok) { toast('Ошибка базы: ' + (data.error || '')); return; }
+    leads = data.leads || [];
+    const s = data.stat || {};
+    $('#s-new').textContent = s.new || 0;
+    $('#s-today').textContent = s.today || 0;
+    $('#s-week').textContent = s.week || 0;
+    $('#s-total').textContent = s.total || 0;
+    $('#updated').textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    render();
+  }
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtDate = iso => {
+    const d = new Date(iso);
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' +
+           d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  };
+
+  function visible() {
+    const q = query.trim().toLowerCase();
+    return leads.filter(l => {
+      if (filter !== 'all' && l.status !== filter) return false;
+      if (!q) return true;
+      return [l.name, l.phone, l.comment, l.service, l.note].join(' ').toLowerCase().includes(q);
+    });
+  }
+
+  function render() {
+    const list = visible();
+    $('#empty').classList.toggle('hide', list.length > 0);
+    $('#rows').innerHTML = list.map(l => `
+      <tr class="${l.status === 'new' ? 'is-new' : ''}" data-id="${l.id}">
+        <td class="date">${fmtDate(l.created_at)}</td>
+        <td class="name">${esc(l.name)}</td>
+        <td><a class="tel" href="tel:${esc(String(l.phone).replace(/[^\d+]/g, ''))}">${esc(l.phone)}</a></td>
+        <td class="muted">${esc(l.service) || '—'}</td>
+        <td class="cmt muted">${esc(l.comment) || '—'}<div class="muted" style="opacity:.6;font-size:.78rem">${esc(l.source || '')}</div></td>
+        <td><select class="status" data-act="status">${
+          Object.keys(STATUS).map(k => `<option value="${k}"${l.status === k ? ' selected' : ''}>${STATUS[k]}</option>`).join('')
+        }</select></td>
+        <td><textarea class="note" rows="1" data-act="note" placeholder="…">${esc(l.note)}</textarea></td>
+        <td><button class="del" data-act="del" title="Удалить заявку">✕</button></td>
+      </tr>`).join('');
+  }
+
+  /* — действия в таблице — */
+  $('#rows').addEventListener('change', async e => {
+    const act = e.target.dataset.act;
+    const id = e.target.closest('tr')?.dataset.id;
+    if (!act || !id) return;
+    if (act === 'status' || act === 'note') {
+      const body = { id: Number(id) };
+      body[act] = e.target.value;
+      const { data } = await api('/api/leads', { method: 'PATCH', body: JSON.stringify(body) });
+      if (data.ok) {
+        const l = leads.find(x => String(x.id) === id);
+        if (l) l[act] = e.target.value;
+        if (act === 'status') load(); else toast('Заметка сохранена');
+      } else toast('Не сохранилось');
+    }
+  });
+
+  $('#rows').addEventListener('click', async e => {
+    if (e.target.dataset.act !== 'del') return;
+    const tr = e.target.closest('tr');
+    const l = leads.find(x => String(x.id) === tr.dataset.id);
+    if (!confirm(`Удалить заявку от «${l ? l.name : ''}»? Отменить будет нельзя.`)) return;
+    const { data } = await api('/api/leads', { method: 'DELETE', body: JSON.stringify({ id: Number(tr.dataset.id) }) });
+    if (data.ok) { toast('Заявка удалена'); load(); } else toast('Не удалось удалить');
+  });
+
+  /* — фильтры — */
+  $('#tabs').addEventListener('click', e => {
+    if (!e.target.classList.contains('tab')) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    filter = e.target.dataset.f;
+    render();
+  });
+  $('#search').addEventListener('input', e => { query = e.target.value; render(); });
+  $('#refresh').addEventListener('click', load);
+
+  /* — выгрузка в CSV (открывается в Excel / Google Таблицах) — */
+  $('#csv').addEventListener('click', () => {
+    const rows = [['Дата', 'Имя', 'Телефон', 'Услуга', 'Комментарий', 'Источник', 'Статус', 'Заметка']]
+      .concat(visible().map(l => [
+        new Date(l.created_at).toLocaleString('ru-RU'), l.name, l.phone,
+        l.service || '', l.comment || '', l.source || '', STATUS[l.status] || l.status, l.note || ''
+      ]));
+    const csv = '﻿' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'zayavki-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* — старт: если сессия жива, сразу показываем таблицу — */
+  api('/api/login').then(({ data }) => { if (data.ok) showApp(); });
+  setInterval(() => {
+    if (app.classList.contains('hide')) return;
+    // не обновляем, пока в таблице что-то печатают или ищут — иначе текст пропадёт
+    const a = document.activeElement;
+    if (a && (a.classList.contains('note') || a.id === 'search')) return;
+    load();
+  }, 60000);
+})();
+</script>
+</body>
+</html>
