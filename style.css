@@ -346,7 +346,7 @@ h3 { font-size: 1.22rem; }
   transition: box-shadow .3s ease, transform .45s var(--ease);
 }
 .price-card:hover { box-shadow: var(--shadow); transform: translateY(-4px); }
-.price-card__img { aspect-ratio: 16 / 10; overflow: hidden; }
+.price-card__img { aspect-ratio: 4 / 3; overflow: hidden; }
 .price-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .price-card:hover .price-card__img img { transform: scale(1.05); }
 .price-card__body { padding: 26px 26px 28px; display: flex; flex-direction: column; flex-grow: 1; }
@@ -776,4 +776,36 @@ body.has-cursor.cursor-active .cursor-ring { opacity: 1; }
   .gallery-marquee figure { flex-basis: 78vw; }
   .gallery-marquee__track { gap: 14px; padding-left: 11vw; }
   .gallery-marquee.is-paused .gallery-marquee__track { animation-play-state: paused; }
+}
+
+/* ---------- короткая форма в самом низу ---------- */
+.short-lead__box { max-width: 840px; margin: 0 auto; text-align: center; }
+.short-lead__box p { color: var(--ink-soft); margin: 14px auto 28px; max-width: 560px; }
+.short-form__row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.short-form__row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font: 400 1rem/1.4 'Inter', sans-serif;
+  color: var(--ink);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.short-form__row input:focus {
+  outline: none;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(214, 58, 85, .14);
+}
+.short-form__row input.error { border-color: var(--red-deep); }
+.short-form__row .btn { flex: 0 0 auto; }
+.consent--center { justify-content: center; margin: 18px 0 0; }
+.short-form .form-status { max-width: 600px; margin-inline: auto; text-align: left; }
+
+@media (max-width: 640px) {
+  .short-form__row { flex-direction: column; }
+  /* в колоночном flex flex-basis задаёт высоту — сбрасываем, иначе поля растягиваются */
+  .short-form__row input { flex: 0 0 auto; width: 100%; }
+  .short-form__row .btn { width: 100%; }
 }
