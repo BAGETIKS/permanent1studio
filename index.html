@@ -11,20 +11,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 
-  <!-- Yandex.Metrika counter
-       ВНИМАНИЕ: id 110909143 — счётчик лендинга курса. Для этого домена
-       рекомендуется создать в Метрике отдельный счётчик и заменить id ниже (2 места). -->
+  <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=110909143', 'ym');
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=111062628', 'ym');
 
-    ym(110909143, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+      ym(111062628, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
   </script>
-  <noscript><div><img src="https://mc.yandex.ru/watch/110909143" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <noscript><div><img src="https://mc.yandex.ru/watch/111062628" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
 </head>
 <body>
@@ -42,7 +40,7 @@
         <a href="#location">Контакты</a>
       </nav>
       <div class="header__right">
-        <a href="#lead" class="btn btn--sm">Записаться</a>
+        <a href="#lead" class="btn btn--sm" data-ym-goal="cta_header">Записаться</a>
       </div>
     </div>
   </header>
@@ -57,10 +55,10 @@
           <h1 class="reveal" style="--d:.08s">Перманентный макияж, который сделает взгляд выразительнее и подчеркнёт вашу <span class="em">естественную красоту</span></h1>
           <p class="hero__lead reveal" style="--d:.16s">Подберём форму и оттенок с учётом черт лица, привычного образа и ваших пожеланий. Заранее согласуем результат и бережно проведём процедуру в спокойной, уютной атмосфере.</p>
           <div class="hero__actions reveal" style="--d:.24s">
-            <a href="#lead" class="btn"><span>Подобрать форму и узнать стоимость</span>
+            <a href="#lead" class="btn" data-ym-goal="cta_hero"><span>Подобрать форму и узнать стоимость</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </a>
-            <a href="#services" class="btn btn--ghost">Услуги и цены</a>
+            <a href="#services" class="btn btn--ghost" data-ym-goal="menu_services">Услуги и цены</a>
           </div>
           <ul class="hero__points reveal" style="--d:.32s">
             <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Подбираем форму, которая гармонично подходит именно вашему лицу</li>
@@ -155,7 +153,7 @@
                 <li>Волоски «Гиперреализм»<span class="dots"></span><b>350 р.</b></li>
                 <li>Комби: пудра + волоски<span class="dots"></span><b>430 р.</b></li>
               </ul>
-              <a href="#lead" class="btn">Записаться на перманент</a>
+              <a href="#lead" class="btn" data-ym-goal="cta_price" data-ym-label="brows">Записаться на перманент</a>
             </div>
           </div>
           <div class="price-card reveal" style="--d:.08s">
@@ -168,7 +166,7 @@
                 <li>Классическая стрелка<span class="dots"></span><b>290 р.</b></li>
                 <li>Стрелка с растушёвкой<span class="dots"></span><b>290 р.</b></li>
               </ul>
-              <a href="#lead" class="btn">Записаться на перманент</a>
+              <a href="#lead" class="btn" data-ym-goal="cta_price" data-ym-label="eyes">Записаться на перманент</a>
             </div>
           </div>
           <div class="price-card reveal" style="--d:.16s">
@@ -180,7 +178,7 @@
                 <li>Помадное заполнение<span class="dots"></span><b>250 р.</b></li>
                 <li>3D-заполнение<span class="dots"></span><b>350 р.</b></li>
               </ul>
-              <a href="#lead" class="btn">Записаться на перманент</a>
+              <a href="#lead" class="btn" data-ym-goal="cta_price" data-ym-label="lips">Записаться на перманент</a>
             </div>
           </div>
         </div>
@@ -209,7 +207,7 @@
               <div class="sale__price"><b>530 р.</b><s>750 р.</s></div>
             </div>
           </div>
-          <a href="#lead" class="btn sale__btn">Записаться по акции
+          <a href="#lead" class="btn sale__btn" data-ym-goal="cta_sale">Записаться по акции
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
         </div>
@@ -381,7 +379,7 @@
         <h2 class="reveal">Хотите увидеть, как макияж будет выглядеть на вас — <span class="em">до процедуры?</span></h2>
         <p class="reveal" style="--d:.08s">На консультации подберём форму по вашим чертам лица и построим эскиз.</p>
         <div class="cta-band__btns reveal" style="--d:.16s">
-          <a href="#lead" class="btn"><span>Получить консультацию + бесплатный эскиз</span>
+          <a href="#lead" class="btn" data-ym-goal="cta_dark"><span>Получить консультацию + бесплатный эскиз</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
         </div>
@@ -514,15 +512,15 @@
           <div class="logo"><span class="logo__mark">PS</span><span class="logo__lock"><span class="logo__name">Permanent</span><span class="logo__sub">studio</span></span></div>
           <p>Студия перманентного макияжа в Минске. Естественный результат мягкими техниками — брови, веки, губы.</p>
           <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:20px;">
-            <a class="btn btn--sm" href="https://instagram.com/studia_pegas" target="_blank" rel="noopener">Написать в Инстаграм</a>
-            <a class="btn btn--sm btn--viber" href="viber://chat?number=%2B375339939358">Написать в Viber</a>
+            <a class="btn btn--sm" href="https://instagram.com/studia_pegas" target="_blank" rel="noopener" data-ym-goal="instagram_click" data-ym-label="cta_block">Написать в Инстаграм</a>
+            <a class="btn btn--sm btn--viber" href="viber://chat?number=%2B375339939358" data-ym-goal="viber_click">Написать в Viber</a>
           </div>
         </div>
         <div>
           <h4>Контакты</h4>
           <ul class="footer__contact">
-            <li><a href="tel:+375339939358">+375 33 993-93-58</a></li>
-            <li><a href="https://instagram.com/studia_pegas" target="_blank" rel="noopener">@studia_pegas</a></li>
+            <li><a href="tel:+375339939358" data-ym-goal="phone_click">+375 33 993-93-58</a></li>
+            <li><a href="https://instagram.com/studia_pegas" target="_blank" rel="noopener" data-ym-goal="instagram_click" data-ym-label="footer">@studia_pegas</a></li>
             <li>Минск, ул. Интернациональная 38, БЦ «Capital Palace»</li>
           </ul>
         </div>

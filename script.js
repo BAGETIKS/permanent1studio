@@ -9,10 +9,24 @@ const PEGAS_CONFIG = {
   formEndpoint: '/api/lead'
 };
 
+/* Яндекс.Метрика — id счётчика этого домена. Используется целями ниже
+   и не должен расходиться с id в <head> index.html. */
+const YM_ID = 111062628;
+const ymGoal = (goal, params) => {
+  if (typeof window.ym === 'function') window.ym(YM_ID, 'reachGoal', goal, params);
+};
+
 (function () {
   'use strict';
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* — цели по клику: любая ссылка/кнопка с data-ym-goal — */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-ym-goal]');
+    if (!el) return;
+    ymGoal(el.dataset.ymGoal, el.dataset.ymLabel ? { label: el.dataset.ymLabel } : undefined);
+  });
 
   /* — шапка при прокрутке — */
   const header = document.querySelector('.header');
@@ -307,6 +321,10 @@ const PEGAS_CONFIG = {
         if (!res.ok) throw new Error('send failed');
         form.reset();
         showStatus('form-status--ok', '<b>Заявка отправлена!</b> Мы свяжемся с вами в ближайшее время.');
+        document.dispatchEvent(new CustomEvent('lead:success', {
+          detail: { source: data.source, page: data.page, service: data.course || data.service || '' }
+        }));
+        ymGoal('lead_submit', { source: data.source });
       } catch (err) {
         showStatus('form-status--warn', 'Не получилось отправить заявку. Позвоните: <a href="tel:+375339939358"><b>+375 33 993-93-58</b></a>');
       } finally {
