@@ -16,6 +16,15 @@ const ymGoal = (goal, params) => {
   if (typeof window.ym === 'function') window.ym(YM_ID, 'reachGoal', goal, params);
 };
 
+/* Google Ads — конверсия «Отправка формы для потенциальных клиентов».
+   Сайт одностраничный (без отдельной страницы «Спасибо»), поэтому событие
+   шлём в момент успешной отправки формы, а не как статичный сниппет на странице. */
+const gadsLeadConversion = () => {
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'conversion', { send_to: 'AW-18058557166/FYCFCI2R_NgcEO7t_qJD' });
+  }
+};
+
 (function () {
   'use strict';
 
@@ -325,6 +334,7 @@ const ymGoal = (goal, params) => {
           detail: { source: data.source, page: data.page, service: data.course || data.service || '' }
         }));
         ymGoal('lead_submit', { source: data.source });
+        gadsLeadConversion();
       } catch (err) {
         showStatus('form-status--warn', 'Не получилось отправить заявку. Позвоните: <a href="tel:+375339939358"><b>+375 33 993-93-58</b></a>');
       } finally {
