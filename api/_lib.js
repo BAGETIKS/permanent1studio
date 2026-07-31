@@ -111,3 +111,43 @@ export async function readBody(req) {
 
 export const clean = (v, max = 500) =>
   String(v ?? '').replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, max);
+
+/* — уведомление о заявке на почту —
+   Через Resend (api.resend.com): просто HTTPS-запрос, без SMTP-порта, который
+   на serverless-хостингах часто закрыт. Пока RESEND_API_KEY не задан в Vercel,
+   письмо не шлётся — заявка при этом всё равно сохраняется в базу. */
+const DEFAULT_NOTIFY_EMAIL = 'studiapegas389@gmail.com';
+const escHtml = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export async function notifyLead(lead) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return;
+
+  const to = (process.env.NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL).split(',').map(s => s.trim()).filter(Boolean);
+  const from = process.env.NOTIFY_FROM || 'Permanent Studio <onboarding@resend.dev>';
+  const row = (label, val) => val ? `<tr><td style="padding:4px 14px 4px 0;color:#857A7E;white-space:nowrap">${label}</td><td>${escHtml(val)}</td></tr>` : '';
+  const html = `
+    <div style="font:15px/1.5 -apple-system,'Segoe UI',Arial,sans-serif;color:#171214">
+      <h2 style="margin:0 0 16px;font-size:18px">Новая заявка с сайта Permanent Studio</h2>
+      <table cellpadding="0" cellspacing="0">
+        ${row('Имя', lead.name)}
+        ${row('Телефон', lead.phone)}
+        ${row('Услуга', lead.service)}
+        ${row('Комментарий', lead.comment)}
+        ${row('Форма', lead.source)}
+        ${row('Страница', lead.page)}
+      </table>
+      <p style="margin-top:20px"><a href="https://permanent1.site/admin" style="color:#D63A55">Открыть все заявки в админке →</a></p>
+    </div>`;
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from, to, subject: `Новая заявка: ${lead.name}`, html })
+    });
+    if (!res.ok) console.error('notifyLead: resend', res.status, await res.text());
+  } catch (e) {
+    console.error('notifyLead failed:', e);
+  }
+}
